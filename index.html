@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google reCAPTCHA v3 Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .response-message.success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .response-message.error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .response-message.warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+
+        .recaptcha-badge-info {
+            margin-top: 20px;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .score-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .github-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .github-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .github-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛡️ reCAPTCHA v3 Demo</h1>
+        <p class="subtitle">Google reCAPTCHA v3 ile form koruması</p>
+
+        <form id="contactForm">
+            <div class="form-group">
+                <label for="name">Ad Soyad</label>
+                <input type="text" id="name" name="name" required placeholder="Adınızı girin">
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-posta</label>
+                <input type="email" id="email" name="email" required placeholder="email@example.com">
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                Gönder
+            </button>
+        </form>
+
+        <div id="responseMessage" class="response-message"></div>
+
+        <div class="recaptcha-badge-info">
+            🔒 Bu site Google reCAPTCHA v3 ile korunmaktadır.<br>
+            Form gönderildiğinde otomatik olarak doğrulama yapılır.
+        </div>
+
+        <div class="github-link">
+            FastAPI + HTML + reCAPTCHA v3
+        </div>
+    </div>
+
+    <!-- Google reCAPTCHA v3 Script -->
+    <!-- Site key .env dosyasından otomatik olarak yüklenir -->
+    <script src="https://www.google.com/recaptcha/api.js?render={{RECAPTCHA_SITE_KEY}}"></script>
+
+    <script>
+        // Site key .env dosyasından otomatik olarak yüklenir
+        const SITE_KEY = '{{RECAPTCHA_SITE_KEY}}';
+
+        const form = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const responseMessage = document.getElementById('responseMessage');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Buton ve mesajı ayarla
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Gönderiliyor... <span class="loading"></span>';
+            responseMessage.style.display = 'none';
+
+            // Form verilerini al
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            try {
+                // reCAPTCHA token'ı al
+                const token = await grecaptcha.execute(SITE_KEY, { action: 'submit' });
+
+                // Backend'e gönder
+                const response = await fetch('/verify-recaptcha', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        token: token,
+                        name: name,
+                        email: email
+                    })
+                });
+
+                const data = await response.json();
+
+                // Sonucu göster
+                responseMessage.style.display = 'block';
+                
+                if (data.success) {
+                    responseMessage.className = 'response-message success';
+                    responseMessage.innerHTML = `
+                        <strong>${data.message}</strong>
+                        ${data.score ? `<div class="score-info">📊 Güven Skoru: ${(data.score * 100).toFixed(0)}%</div>` : ''}
+                    `;
+                    // Formu temizle
+                    form.reset();
+                } else if (data.score !== undefined && data.score < 0.5) {
+                    responseMessage.className = 'response-message warning';
+                    responseMessage.innerHTML = `
+                        <strong>${data.message}</strong>
+                        ${data.score ? `<div class="score-info">📊 Güven Skoru: ${(data.score * 100).toFixed(0)}%</div>` : ''}
+                    `;
+                } else {
+                    responseMessage.className = 'response-message error';
+                    responseMessage.innerHTML = `<strong>${data.message || 'Bir hata oluştu'}</strong>`;
+                }
+
+            } catch (error) {
+                console.error('Hata:', error);
+                responseMessage.style.display = 'block';
+                responseMessage.className = 'response-message error';
+                responseMessage.innerHTML = '<strong>❌ Bağlantı hatası! Lütfen tekrar deneyin.</strong>';
+            } finally {
+                // Butonu tekrar aktif et
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Gönder';
+            }
+        });
+
+        // Sayfa yüklendiğinde reCAPTCHA hazır mı kontrol et
+        grecaptcha.ready(() => {
+            console.log('✅ reCAPTCHA hazır');
+        });
+    </script>
+</body>
+</html>
