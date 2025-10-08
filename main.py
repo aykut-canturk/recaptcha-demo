@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 # .env dosyasını yükle
 load_dotenv()
 
-app = FastAPI(title="reCAPTCHA v3 Demo")
+app = FastAPI(title="reCAPTCHA v2 Demo")
 
 # CORS ayarları
 app.add_middleware(
@@ -55,7 +55,7 @@ async def read_root():
 @app.post("/verify-recaptcha")
 async def verify_recaptcha(request: RecaptchaRequest):
     """
-    reCAPTCHA token'ı Google API ile doğrula
+    reCAPTCHA v2 token'ı Google API ile doğrula
     """
     if not RECAPTCHA_SECRET_KEY:
         raise HTTPException(
@@ -73,24 +73,13 @@ async def verify_recaptcha(request: RecaptchaRequest):
 
             # Başarı durumunu kontrol et
             if result.get("success"):
-                score = result.get("score", 0)
-
-                # reCAPTCHA v3 score'u 0.0 - 1.0 arasındadır
-                # 0.5 ve üzeri genellikle güvenilir kabul edilir
-                if score >= 0.5:
-                    return {
-                        "success": True,
-                        "message": f"✅ Doğrulama başarılı! Hoş geldiniz {request.name}",
-                        "score": score,
-                        "action": result.get("action"),
-                        "challenge_ts": result.get("challenge_ts"),
-                    }
-                else:
-                    return {
-                        "success": False,
-                        "message": "⚠️ Bot olabilirsiniz. Lütfen tekrar deneyin.",
-                        "score": score,
-                    }
+                # reCAPTCHA v2'de score yok, sadece başarı/başarısızlık var
+                return {
+                    "success": True,
+                    "message": f"✅ Doğrulama başarılı! Hoş geldiniz {request.name}",
+                    "challenge_ts": result.get("challenge_ts"),
+                    "hostname": result.get("hostname")
+                }
             else:
                 error_codes = result.get("error-codes", [])
                 return {

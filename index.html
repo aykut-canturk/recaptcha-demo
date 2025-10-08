@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google reCAPTCHA v3 Demo</title>
+    <title>Google reCAPTCHA v2 Demo</title>
     <style>
         * {
             margin: 0;
@@ -184,8 +184,8 @@
 </head>
 <body>
     <div class="container">
-        <h1>🛡️ reCAPTCHA v3 Demo</h1>
-        <p class="subtitle">Google reCAPTCHA v3 ile form koruması</p>
+        <h1>🛡️ reCAPTCHA v2 Demo</h1>
+        <p class="subtitle">Google reCAPTCHA v2 ile form koruması</p>
 
         <form id="contactForm">
             <div class="form-group">
@@ -198,6 +198,11 @@
                 <input type="email" id="email" name="email" required placeholder="email@example.com">
             </div>
 
+            <!-- reCAPTCHA v2 Widget -->
+            <div class="form-group">
+                <div class="g-recaptcha" data-sitekey="{{RECAPTCHA_SITE_KEY}}"></div>
+            </div>
+
             <button type="submit" class="submit-btn" id="submitBtn">
                 Gönder
             </button>
@@ -206,29 +211,36 @@
         <div id="responseMessage" class="response-message"></div>
 
         <div class="recaptcha-badge-info">
-            🔒 Bu site Google reCAPTCHA v3 ile korunmaktadır.<br>
-            Form gönderildiğinde otomatik olarak doğrulama yapılır.
+            🔒 Bu site Google reCAPTCHA v2 ile korunmaktadır.<br>
+            Formu göndermeden önce "Robot değilim" kutusunu işaretleyin.
         </div>
 
         <div class="github-link">
-            FastAPI + HTML + reCAPTCHA v3
+            FastAPI + HTML + reCAPTCHA v2
         </div>
     </div>
 
-    <!-- Google reCAPTCHA v3 Script -->
+    <!-- Google reCAPTCHA v2 Script -->
     <!-- Site key .env dosyasından otomatik olarak yüklenir -->
-    <script src="https://www.google.com/recaptcha/api.js?render={{RECAPTCHA_SITE_KEY}}"></script>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <script>
-        // Site key .env dosyasından otomatik olarak yüklenir
-        const SITE_KEY = '{{RECAPTCHA_SITE_KEY}}';
-
         const form = document.getElementById('contactForm');
         const submitBtn = document.getElementById('submitBtn');
         const responseMessage = document.getElementById('responseMessage');
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            // reCAPTCHA v2 token'ını al
+            const recaptchaResponse = grecaptcha.getResponse();
+            
+            if (!recaptchaResponse) {
+                responseMessage.style.display = 'block';
+                responseMessage.className = 'response-message warning';
+                responseMessage.innerHTML = '<strong>⚠️ Lütfen "Robot değilim" kutusunu işaretleyin!</strong>';
+                return;
+            }
 
             // Buton ve mesajı ayarla
             submitBtn.disabled = true;
@@ -240,9 +252,6 @@
             const email = document.getElementById('email').value;
 
             try {
-                // reCAPTCHA token'ı al
-                const token = await grecaptcha.execute(SITE_KEY, { action: 'submit' });
-
                 // Backend'e gönder
                 const response = await fetch('/verify-recaptcha', {
                     method: 'POST',
@@ -250,7 +259,7 @@
                         'Content-Type': 'application/json',
                     },
                     body: JSON.stringify({
-                        token: token,
+                        token: recaptchaResponse,
                         name: name,
                         email: email
                     })
@@ -263,21 +272,15 @@
                 
                 if (data.success) {
                     responseMessage.className = 'response-message success';
-                    responseMessage.innerHTML = `
-                        <strong>${data.message}</strong>
-                        ${data.score ? `<div class="score-info">📊 Güven Skoru: ${(data.score * 100).toFixed(0)}%</div>` : ''}
-                    `;
-                    // Formu temizle
+                    responseMessage.innerHTML = `<strong>${data.message}</strong>`;
+                    // Formu ve reCAPTCHA'yı temizle
                     form.reset();
-                } else if (data.score !== undefined && data.score < 0.5) {
-                    responseMessage.className = 'response-message warning';
-                    responseMessage.innerHTML = `
-                        <strong>${data.message}</strong>
-                        ${data.score ? `<div class="score-info">📊 Güven Skoru: ${(data.score * 100).toFixed(0)}%</div>` : ''}
-                    `;
+                    grecaptcha.reset();
                 } else {
                     responseMessage.className = 'response-message error';
                     responseMessage.innerHTML = `<strong>${data.message || 'Bir hata oluştu'}</strong>`;
+                    // reCAPTCHA'yı sıfırla
+                    grecaptcha.reset();
                 }
 
             } catch (error) {
@@ -285,16 +288,12 @@
                 responseMessage.style.display = 'block';
                 responseMessage.className = 'response-message error';
                 responseMessage.innerHTML = '<strong>❌ Bağlantı hatası! Lütfen tekrar deneyin.</strong>';
+                grecaptcha.reset();
             } finally {
                 // Butonu tekrar aktif et
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = 'Gönder';
             }
-        });
-
-        // Sayfa yüklendiğinde reCAPTCHA hazır mı kontrol et
-        grecaptcha.ready(() => {
-            console.log('✅ reCAPTCHA hazır');
         });
     </script>
 </body>

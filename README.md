@@ -1,14 +1,15 @@
-# 🛡️ Google reCAPTCHA v3 Demo
+# 🛡️ Google reCAPTCHA v2 Demo
 
-Bu proje, Google reCAPTCHA v3 kullanarak form koruması yapan basit bir demo uygulamasıdır. Frontend HTML, backend ise FastAPI ile geliştirilmiştir.
+Bu proje, Google reCAPTCHA v2 kullanarak form koruması yapan basit bir demo uygulamasıdır. Frontend HTML, backend ise FastAPI ile geliştirilmiştir.
 
 ## 📋 Özellikler
 
-- ✅ Google reCAPTCHA v3 entegrasyonu
+- ✅ Google reCAPTCHA v2 entegrasyonu (Checkbox)
 - ✅ FastAPI backend ile token doğrulama
 - ✅ Modern ve responsive HTML arayüzü
-- ✅ Bot skoru (0.0 - 1.0 arası) gösterimi
+- ✅ Görünür "Robot değilim" kutusu
 - ✅ Türkçe arayüz ve mesajlar
+- ✅ .env dosyasından otomatik anahtar yönetimi
 
 ## 🚀 Kurulum
 
@@ -24,7 +25,7 @@ pip install -r requirements.txt
 2. "+" butonuna tıklayarak yeni bir site ekleyin
 3. Gerekli bilgileri doldurun:
    - **Label**: Projeniz için bir isim (örn: "reCAPTCHA Demo")
-   - **reCAPTCHA type**: **reCAPTCHA v3** seçin
+   - **reCAPTCHA type**: **reCAPTCHA v2** seçin ve **"I'm not a robot" Checkbox** seçeneğini işaretleyin
    - **Domains**: `localhost` ekleyin (test için)
 4. "Submit" butonuna tıklayın
 5. Size verilen **Site Key** ve **Secret Key** anahtarlarını kaydedin
@@ -68,21 +69,24 @@ Tarayıcınızda şu adrese gidin: **http://localhost:8000**
 ## 📖 Kullanım
 
 1. Formu doldurun (Ad Soyad ve E-posta)
-2. "Gönder" butonuna tıklayın
-3. reCAPTCHA v3 otomatik olarak çalışacak ve bir token oluşturacak
-4. Backend token'ı doğrulayacak ve size bir güven skoru gösterecek
-5. Skor 0.5'in üzerindeyse işlem başarılı kabul edilir
+2. **"Robot değilim"** kutusunu işaretleyin
+3. "Gönder" butonuna tıklayın
+4. Backend reCAPTCHA token'ını doğrulayacak
+5. Başarılı ise onay mesajı göreceksiniz
 
-## 🔍 reCAPTCHA v3 Skorları
+## 🔍 reCAPTCHA v2 vs v3
 
-reCAPTCHA v3, kullanıcı etkileşimini 0.0 - 1.0 arasında bir skorla değerlendirir:
+**reCAPTCHA v2 (Bu proje):**
+- ✅ Kullanıcıya görünür "Robot değilim" kutusu
+- ✅ Basit ve anlaşılır
+- ✅ Kesin sonuç: Başarılı veya Başarısız
+- ❌ Kullanıcı etkileşimi gerektirir
 
-- **0.9 - 1.0**: Çok güvenilir, kesinlikle insan
-- **0.7 - 0.9**: Güvenilir, büyük ihtimalle insan
-- **0.5 - 0.7**: Şüpheli, ek doğrulama gerekebilir
-- **0.0 - 0.5**: Bot olabilir, engellenmeli
-
-Bu demoda, **0.5 ve üzeri** skorlar başarılı kabul edilir.
+**reCAPTCHA v3 (Alternatif):**
+- ✅ Görünmez, arka planda çalışır
+- ✅ Kullanıcı deneyimini bozmaz
+- ✅ 0.0-1.0 arası risk skoru verir
+- ❌ Daha karmaşık değerlendirme gerektirir
 
 ## 📁 Proje Yapısı
 
@@ -120,9 +124,17 @@ reCAPTCHA token'ını doğrular.
 {
   "success": true,
   "message": "✅ Doğrulama başarılı! Hoş geldiniz Ahmet Yılmaz",
-  "score": 0.9,
-  "action": "submit",
-  "challenge_ts": "2025-10-08T12:00:00Z"
+  "challenge_ts": "2025-10-08T12:00:00Z",
+  "hostname": "localhost"
+}
+```
+
+**Başarısız Yanıt:**
+```json
+{
+  "success": false,
+  "message": "❌ reCAPTCHA doğrulaması başarısız",
+  "errors": ["invalid-input-response"]
 }
 ```
 
@@ -133,15 +145,16 @@ Uygulama sağlık durumunu kontrol eder.
 
 - **Backend**: FastAPI, Python 3.7+
 - **Frontend**: HTML5, CSS3, JavaScript (Vanilla)
-- **reCAPTCHA**: Google reCAPTCHA v3
+- **reCAPTCHA**: Google reCAPTCHA v2 (Checkbox)
 - **HTTP Client**: httpx
 
 ## 📝 Notlar
 
-- reCAPTCHA v3 arka planda çalışır ve kullanıcıya görünmez (v2'deki gibi "robot değilim" kutusu yok)
-- Her sayfa yüklendiğinde Google, kullanıcının davranışlarını analiz eder
+- reCAPTCHA v2, kullanıcıya görünür bir "Robot değilim" kutusu gösterir
+- Kullanıcının kutuyu işaretlemesi gerekir
 - Token'lar tek kullanımlıktır ve kısa sürelidir (2 dakika)
 - Üretim ortamında mutlaka domain'inizi reCAPTCHA admin paneline ekleyin
+- reCAPTCHA v2, v3'e göre daha fazla kullanıcı etkileşimi gerektirir ama daha kesin sonuç verir
 
 ## 🔒 Güvenlik
 
@@ -175,6 +188,6 @@ Pull request'ler kabul edilir. Büyük değişiklikler için lütfen önce bir i
 
 ---
 
-**Geliştirici:** reCAPTCHA v3 Demo  
+**Geliştirici:** reCAPTCHA v2 Demo  
 **Tarih:** Ekim 2025  
-**Version:** 1.0.0
+**Version:** 2.0.0
